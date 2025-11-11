@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  document     String       @unique
+  typeDocument typeDocument
+  name         String
+  password     String
+  phone        String
+  zipCode      String
+  country      String
+  city         String
+  street       String
+  number       String
+  state        String
+  neighborhood String
+  complement   String?
+  profileImage String?
+  typeUser     UserType     @default(USER)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+  active       Boolean      @default(false)
+  Adoption     Adoption[]
+  Adopted      Adoption[]   @relation("AdopterRelation")
+}
+
+model ResetCode {
+  id        String   @id @default(uuid())
+  userId    String
+  code      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Animal {
+  id           String         @id @default(uuid())
+  name         String
+  species      Species
+  breed        String
+  age          Int
+  size         Size
+  description  String
+  gender       Gender
+  adopted      Adopted        @default(AVAILABLE)
+  photosAnimal PhotosAnimal[]
+  asChip       Boolean        @default(false)
+  vaccinated   Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  Adoption     Adoption[]
+}
+
+model PhotosAnimal {
+  id        String   @id @default(uuid())
+  animalId  String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Animal    Animal   @relation(fields: [animalId], references: [id])
+}
+
+model Adoption {
+  id           String    @id @default(uuid())
+  userId       String
+  adopterId    String?
+  animalId     String
+  zipCode      String
+  country      String
+  city         String
+  street       String
+  state        String
+  number       String
+  neighborhood String
+  adopted      Boolean   @default(false)
+  complement   String?
+  adoptedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  User    User   @relation(fields: [userId], references: [id])
+  Animal  Animal @relation(fields: [animalId], references: [id])
+  adopter User?  @relation("AdopterRelation", fields: [adopterId], references: [id])
+}
+
+enum UserType {
+  ADMIN
+  ONG
+  USER
+}
+
+enum typeDocument {
+  CPF
+  CNPJ
+}
+
+enum Species {
+  DOG
+  CAT
+}
+
+enum Size {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum Gender {
+  FEMALE
+  MALE
+}
+
+enum Adopted {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  AVAILABLE
+}
